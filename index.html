@@ -13,6 +13,7 @@
             font-family: sans-serif;
             background-color: #f9f9f9;
             color: #333;
+            user-select: none;
         }
     </style>
 </head>
@@ -20,20 +21,43 @@
 
     <div>🎉 タスク完了！（この画面は自動で閉じます）</div>
 
-    <!-- 用意した音源ファイル名に src を書き換えてください -->
-    <audio id="sound" autoplay>
+    <!-- 確実に再生させるため、一旦ミュート(muted)で読み込みます -->
+    <audio id="sound" autoplay muted playsinline>
         <source src="success.mp3" type="audio/mp3">
     </audio>
 
     <script>
         const audio = document.getElementById('sound');
-        
+
         // 音が鳴り終わったら自動でタブを閉じる
         audio.onended = function() {
             window.close();
         };
 
-        // ブラウザ制限などで閉じなかった場合の安全対策（3秒後に強制終了）
+        // ブラウザの自動再生ブロックを解除する関数
+        function playSound() {
+            audio.muted = false; // ミュートを解除
+            audio.currentTime = 0; // 最初から再生
+            audio.play().catch(e => console.log("再生エラー:", e));
+        }
+
+        // ページが読み込まれたら実行
+        window.addEventListener('DOMContentLoaded', () => {
+            // 1. まずミュート状態で再生を開始（これでブラウザを騙す）
+            audio.play().then(() => {
+                // 再生できたらすぐにミュート解除を試みる
+                playSound();
+            }).catch(() => {
+                // 2. もしブラウザに完全にブロックされた場合は、
+                // Notionからの遷移（クリックイベントの余韻）を拾うために一瞬だけ待って再トライ
+                setTimeout(playSound, 100);
+            });
+        });
+
+        // 画面のどこをクリックしても音が鳴るバックアップ機能
+        window.addEventListener('click', playSound);
+
+        // 安全対策（3秒後に強制終了）
         setTimeout(() => {
             window.close();
         }, 3000);
