@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <title>タスク完了！</title>
+    <style>
+        body {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+            margin: 0;
+            font-family: sans-serif;
+            background-color: #f9f9f9;
+            color: #333;
+        }
+    </style>
+</head>
+<body>
+
+    <div>🎉 タスク完了！（この画面は自動で閉じます）</div>
+
+    <!-- 用意した音源ファイル名に src を書き換えてください -->
+    <audio id="sound" autoplay>
+        <source src="success.mp3" type="audio/mp3">
+    </audio>
+
+    <script>
+        const audio = document.getElementById('sound');
+        
+        // 音が鳴り終わったら自動でタブを閉じる
+        audio.onended = function() {
+            window.close();
+        };
+
+        // ブラウザ制限などで閉じなかった場合の安全対策（3秒後に強制終了）
+        setTimeout(() => {
+            window.close();
+        }, 3000);
+    </script>
+</body>
+</html>
